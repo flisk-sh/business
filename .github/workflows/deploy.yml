@@ -22,7 +22,7 @@ jobs:
         /healthz 200
       database: false
       # The Worker must exist before it can be given SESSION_SECRET.
-      after_deploy: bun kit/worker-secrets.ts
+      after_deploy: bun kit/server/worker-secrets.ts
     secrets:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
