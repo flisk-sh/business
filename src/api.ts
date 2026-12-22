@@ -9,7 +9,7 @@ export type Results = Record<string, Result>;
 export interface Email { to: string; find?: string; subject: string; body: string; followup?: string }
 export interface Post { where: string; title: string; body: string }
 export interface Place { name: string; why: string; url: string }
-/** What Grow answers (flisk-sh/grow). `generic` means its model was out of budget, so the plan has blanks to fill in. */
+/** What Grow answers (flisk-sh/grow). `generic` means its model was out of budget or failed, so the plan has blanks to fill in. */
 export interface Plan { product: string; buyers: string; pitch: string; today: string; places: Place[]; emails: Email[]; posts: Post[]; listings: Place[]; generic?: boolean }
 export interface PlanAnswer { id?: string; created?: number; plan: Plan }
 

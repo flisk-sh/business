@@ -26,7 +26,13 @@ export function SiteView({ site, plan: planId, done, trail, actions, problem, on
 
   const planPart = (show: (p: NonNullable<typeof plan>) => ReactNode) => {
     if (busy) return <LoadingRows rows={4} label={busy === 'making' ? 'Reading your site and writing the plan' : 'Loading your plan'} />;
-    if (plan) return show(plan);
+    // Said on both tabs: an owner who only reads Today must know the email is not written about their site.
+    if (plan) return (
+      <VStack gap={8}>
+        {plan.generic && <Banner status="info" title="This is a general plan" description="The free AI could not write one about your site just now, so fill in the blanks in [brackets]. To try again later, remove the site and add it again." />}
+        {show(plan)}
+      </VStack>
+    );
     if (error && !isGone) return <Failed title="The plan did not come" message={error} onRetry={() => { void (planId ? read() : make()); }} />;
     return (
       <Empty icon={UserGroupIcon} title={isGone ? 'This plan is too old' : 'Who could buy from you?'} message={isGone ? 'Plans are kept for 30 days. Make a new one.' : 'We read your site and write a plan: who to contact, where they are, and the first emails. Free.'}
