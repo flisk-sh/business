@@ -97,7 +97,6 @@ export function Customers({ plan, ...ticks }: { plan: Plan } & Ticks) {
   const [open, setOpen] = useState<number | null>(null);
   return (
     <VStack gap={8}>
-      {plan.generic && <Banner status="info" title="This is a general plan" description="The free AI is used up for today, so this one has blanks in [brackets] for you to fill in. Make a new plan tomorrow to get one about your site." />}
       <VStack gap={2}>
         <Heading level={2}>Who buys from you</Heading>
         <Text>{plan.buyers}</Text>

@@ -10,6 +10,7 @@ import { Empty, Failed, LoadingRows } from '../kit/states.tsx';
 import { AnswerList } from './AnswerList.tsx';
 import { summary } from './answers.ts';
 import { Customers, Today } from './Customers.tsx';
+import { GeneralNote } from './GeneralNote.tsx';
 import { useCheck } from './useCheck.ts';
 import { usePlan } from './usePlan.ts';
 
@@ -26,7 +27,13 @@ export function SiteView({ site, plan: planId, done, trail, actions, problem, on
 
   const planPart = (show: (p: NonNullable<typeof plan>) => ReactNode) => {
     if (busy) return <LoadingRows rows={4} label={busy === 'making' ? 'Reading your site and writing the plan' : 'Loading your plan'} />;
-    if (plan) return show(plan);
+    // Said on both tabs: an owner who only reads Today must know the email is not written about their site.
+    if (plan) return (
+      <VStack gap={8}>
+        <GeneralNote plan={plan} />
+        {show(plan)}
+      </VStack>
+    );
     if (error && !isGone) return <Failed title="The plan did not come" message={error} onRetry={() => { void (planId ? read() : make()); }} />;
     return (
       <Empty icon={UserGroupIcon} title={isGone ? 'This plan is too old' : 'Who could buy from you?'} message={isGone ? 'Plans are kept for 30 days. Make a new one.' : 'We read your site and write a plan: who to contact, where they are, and the first emails. Free.'}
