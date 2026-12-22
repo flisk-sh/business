@@ -1,0 +1,28 @@
+# The pages in dist/ are static files, which cost no Worker requests; the Worker runs only for the paths in run_worker_first.
+name = "flisk-portal-template"
+main = "worker/index.ts"
+compatibility_date = "2026-11-01"
+compatibility_flags = ["global_fetch_strictly_public"]
+workers_dev = false
+preview_urls = false
+
+[build]
+command = "bun run build"
+
+[assets]
+directory = "dist"
+not_found_handling = "single-page-application"
+run_worker_first = ["/api/*", "/auth/*", "/healthz"]
+
+[vars]
+PUBLIC_ORIGIN = "https://portal-template.flisk.si"
+LOGIN_ORIGIN = "https://login.flisk.si"
+# login.flisk.si's public key (https://login.flisk.si/key). It is not a secret.
+LOGIN_PUBLIC_KEY = "g_3cGlqaMDf4mM4Bgfv8EO6js7yW_bcSW7cOUpSwLc0"
+
+[observability]
+enabled = true
+
+[[routes]]
+pattern = "portal-template.flisk.si"
+custom_domain = true
