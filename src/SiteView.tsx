@@ -10,6 +10,7 @@ import { Empty, Failed, LoadingRows } from '../kit/states.tsx';
 import { AnswerList } from './AnswerList.tsx';
 import { summary } from './answers.ts';
 import { Customers, Today } from './Customers.tsx';
+import { GeneralNote } from './GeneralNote.tsx';
 import { useCheck } from './useCheck.ts';
 import { usePlan } from './usePlan.ts';
 
@@ -29,7 +30,7 @@ export function SiteView({ site, plan: planId, done, trail, actions, problem, on
     // Said on both tabs: an owner who only reads Today must know the email is not written about their site.
     if (plan) return (
       <VStack gap={8}>
-        {plan.generic && <Banner status="info" title="This is a general plan" description="The free AI could not write one about your site just now, so fill in the blanks in [brackets]. To try again later, remove the site and add it again." />}
+        <GeneralNote plan={plan} />
         {show(plan)}
       </VStack>
     );
