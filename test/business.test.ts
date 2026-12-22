@@ -1,6 +1,6 @@
 // What Flisk Business adds to the kit: the questions it passes on, a person's sites, and the words an owner reads.
 import { expect, test } from 'bun:test';
-import { cookieNames, makeSession } from '../kit/server/session.ts';
+import { fliskSession } from '../kit/server/flisk-session.js';
 import { SITES } from '../scripts/dev-env.ts';
 import { isPlanId, readSite } from '../src/address.ts';
 import { answers, summary } from '../src/answers.ts';
@@ -15,7 +15,8 @@ const seen: Request[] = [];
 const service = (body: unknown, status = 200) => ({ async fetch(req: Request) { seen.push(req); return Response.json(body, { status }); } });
 const env = { PUBLIC_ORIGIN: ORIGIN, LOGIN_ORIGIN: 'https://login.flisk.si', LOGIN_PUBLIC_KEY: '', SESSION_SECRET: 'test-only', SITES, PLATFORM: service({ check: 'site' }), GROW: service({ id: PLAN }) } as Env;
 const ask = (path: string, init: RequestInit = {}, over: Partial<Env> = {}) => handle(new Request(ORIGIN + path, init), { ...env, ...over });
-const as = async (id: number) => ({ cookie: `${cookieNames('business').session}=${await makeSession('test-only', { login: 'ana', id })}`, origin: ORIGIN, 'x-flisk-account': String(id) });
+const auth = fliskSession({ slug: 'business' });
+const as = async (id: number) => ({ cookie: (await auth.cookie(env, { login: 'ana', id })).split(';')[0] ?? '', origin: ORIGIN, 'x-flisk-account': String(id) });
 const send = async (id: number, method: string, path: string, body?: unknown) => ask(path, { method, headers: await as(id), body: body === undefined ? undefined : JSON.stringify(body) });
 const sitesOf = async (id: number) => (await (await ask('/api/sites', { headers: await as(id) })).json() as { sites: { id: string; site: string; plan: string; done: string[] }[] }).sites;
 

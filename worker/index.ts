@@ -84,7 +84,7 @@ const worker = createWorker<Env>({
     if (pathname === '/api/me') {
       if (call.req.method !== 'DELETE') return fail(405, 'Method not allowed.');
       await listOf(call.env, call.user).fetch('https://sites/', { method: 'DELETE' });
-      return worker.signedOut();
+      return worker.signedOut(call.env);
     }
     return pathname === '/api/sites' || pathname.startsWith('/api/sites/') ? sites(call) : null;
   },
