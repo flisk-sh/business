@@ -1,6 +1,6 @@
 // Flisk Business: its name, its menu and its screens. The frame around them is the kit.
 import { lazy } from 'react';
-import { BuildingStorefrontIcon, CodeBracketIcon, HomeIcon, LightBulbIcon, ShieldCheckIcon, WrenchScrewdriverIcon } from '@heroicons/react/24/outline';
+import { BuildingStorefrontIcon, CodeBracketIcon, HomeIcon, LightBulbIcon, DocumentTextIcon, ShieldCheckIcon, WrenchScrewdriverIcon } from '@heroicons/react/24/outline';
 import { HomeIcon as HomeSolid, LightBulbIcon as BulbSolid, WrenchScrewdriverIcon as ToolsSolid } from '@heroicons/react/24/solid';
 import { definePortal } from './kit/config.ts';
 import { SitesProvider, useLive } from './src/sites.tsx';
@@ -27,7 +27,8 @@ export default definePortal({
   ],
   links: [
     { label: 'Source', href: 'https://github.com/flisk-sh/business', icon: CodeBracketIcon },
-    { label: 'Privacy', href: 'https://github.com/flisk-sh/business/blob/main/PRIVACY.md', icon: ShieldCheckIcon },
+    { label: 'Privacy', href: '/privacy', icon: ShieldCheckIcon },
+    { label: 'Terms', href: 'https://flisk.si/terms/', icon: DocumentTextIcon },
   ],
   around: SitesProvider,
   useLive,
