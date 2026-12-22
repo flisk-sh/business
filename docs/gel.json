@@ -58,5 +58,10 @@
     "shared-files": "report"
   },
   "status": "active",
-  "owner": "@odykyi"
+  "owner": "@odykyi",
+  "crawl_trap": {
+    "allow": [
+      "/llms.txt"
+    ]
+  }
 }
