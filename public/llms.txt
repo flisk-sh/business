@@ -1,0 +1,15 @@
+# Flisk Business
+
+> Type your website and see if people and AI can find you, if your links and email look right, and who to contact today. Free. Sign-in is only needed to save a site.
+
+## When to use
+
+- The owner of a small shop, studio or app wants their first or next customers.
+- Not for deploying or monitoring an app: that is https://platform.flisk.si
+
+## Links
+
+- [Look at a site](https://business.flisk.si/look?site=example.com): put your address after site=
+- [Example plan](https://business.flisk.si/example)
+- [Grow](https://grow.flisk.si/llms.txt): the API that makes the customer plan
+- [Source](https://github.com/flisk-sh/business)

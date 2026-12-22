@@ -1,91 +1,66 @@
-import { lazy, Suspense, useState } from 'react';
-import { Badge } from '@astryxdesign/core/Badge';
+// Signed out: type your site. Signed in: your sites, and what each one needs.
+import { useState } from 'react';
+import { Avatar } from '@astryxdesign/core/Avatar';
+import { Banner } from '@astryxdesign/core/Banner';
 import { Button } from '@astryxdesign/core/Button';
-import { Card } from '@astryxdesign/core/Card';
-import { Grid } from '@astryxdesign/core/Grid';
 import { Icon } from '@astryxdesign/core/Icon';
-import { Link } from '@astryxdesign/core/Link';
 import { List, ListItem } from '@astryxdesign/core/List';
-import { ProgressBar } from '@astryxdesign/core/ProgressBar';
-import { SegmentedControl, SegmentedControlItem } from '@astryxdesign/core/SegmentedControl';
-import { Skeleton } from '@astryxdesign/core/Skeleton';
-import { HStack, StackItem, VStack } from '@astryxdesign/core/Stack';
-import { StatusDot } from '@astryxdesign/core/StatusDot';
+import { VStack } from '@astryxdesign/core/Stack';
 import { Heading, Text } from '@astryxdesign/core/Text';
-import { Timestamp } from '@astryxdesign/core/Timestamp';
-import { ArrowTrendingDownIcon, ArrowTrendingUpIcon, CheckCircleIcon } from '@heroicons/react/24/outline';
-import { CheckCircleIcon as CheckCircleSolid } from '@heroicons/react/24/solid';
+import { BuildingStorefrontIcon, ChatBubbleLeftRightIcon, EnvelopeIcon, UserGroupIcon, UsersIcon } from '@heroicons/react/24/outline';
 import { Page } from '../../kit/Page.tsx';
-import { projects, STATUS, visits } from '../sample.ts';
+import { go, useRoute } from '../../kit/router.ts';
+import { signInUrl, useSession } from '../../kit/session.tsx';
+import { Empty, Failed, LoadingRows } from '../../kit/states.tsx';
+import { lookUrl, type Site } from '../api.ts';
+import { summary } from '../answers.ts';
+import { SiteInput } from '../SiteInput.tsx';
+import { useSites } from '../sites.tsx';
+import { useCheck } from '../useCheck.ts';
 
-const Chart = lazy(() => import('../../kit/Chart.tsx'));
-
-const NUMBERS = [
-  { label: 'Visitors', value: '18,204', change: '12%', isUp: true },
-  { label: 'Projects live', value: '15', change: '2', isUp: true },
-  { label: 'Found by AI', value: '64%', change: '3%', isUp: false },
-  { label: 'Average load', value: '0.8 s', change: '0.1 s', isUp: true },
+const GET = [
+  { icon: UserGroupIcon, title: 'Who to contact today', text: 'One kind of person, where to find them, and the email to send' },
+  { icon: ChatBubbleLeftRightIcon, title: 'Can ChatGPT and other AI find you', text: 'A score, and the first thing to fix' },
+  { icon: EnvelopeIcon, title: 'Do your links and emails look right', text: 'In chats, posts and inboxes' },
+  { icon: UsersIcon, title: 'Do you see your visitors', text: 'If they are counted, and where the numbers are' },
 ];
-const STEPS = [
-  { label: 'Add your first project', to: '/projects/new', isDone: true },
-  { label: 'Connect your domain', to: '/projects/corner-bakery', isDone: true },
-  { label: 'Choose what we tell you about', to: '/settings/notifications', isDone: false },
-];
 
-export default function Home() {
-  const [days, setDays] = useState('30');
-  const done = STEPS.filter((s) => s.isDone).length;
+function Start() {
+  const { query } = useRoute();
+  const [isFailed] = useState(() => query.get('signin') === 'failed');
   return (
-    <Page title="Home" about="How your projects did, and what needs you today."
-      actions={<SegmentedControl label="Period" value={days} onChange={setDays}><SegmentedControlItem value="7" label="7 days" /><SegmentedControlItem value="30" label="30 days" /></SegmentedControl>}>
-      <VStack gap={6}>
-        <Grid columns={{ minWidth: 200, max: 4 }} gap={4}>
-          {NUMBERS.map((n) => (
-            <Card key={n.label}>
-              <VStack gap={1}>
-                <Text type="supporting" color="secondary">{n.label}</Text>
-                <HStack gap={3} vAlign="center">
-                  <Text size="2xl" weight="semibold" hasTabularNumbers>{n.value}</Text>
-                  <HStack gap={1} vAlign="center">
-                    <Icon icon={n.isUp ? ArrowTrendingUpIcon : ArrowTrendingDownIcon} size="xsm" color={n.isUp ? 'success' : 'error'} label={n.isUp ? 'Better by' : 'Worse by'} />
-                    <Text type="supporting" color="secondary">{n.change}</Text>
-                  </HStack>
-                </HStack>
-              </VStack>
-            </Card>
-          ))}
-        </Grid>
-        <Card padding={5}>
-          <VStack gap={4}>
-            <Heading level={2}>Visitors</Heading>
-            <Suspense fallback={<Skeleton width="100%" height={300} />}>
-              <Chart label="People and page views for each day" rows={visits.slice(-Number(days))} series={[{ key: 'people', label: 'People' }, { key: 'views', label: 'Page views' }]} />
-            </Suspense>
-          </VStack>
-        </Card>
-        <Grid columns={{ minWidth: 320, max: 2 }} gap={6}>
-          <VStack gap={3}>
-            <HStack vAlign="center"><StackItem size="fill"><Heading level={2}>Changed lately</Heading></StackItem><Link href="/projects">All projects</Link></HStack>
-            <List hasDividers>
-              {projects.slice(0, 5).map((p) => (
-                <ListItem key={p.id} label={p.name} description={p.site} href={`/projects/${p.id}`}
-                  startContent={<StatusDot variant={STATUS[p.status].variant} label={STATUS[p.status].label} />}
-                  endContent={<Timestamp value={p.updated} format="date" color="secondary" />} />
-              ))}
-            </List>
-          </VStack>
-          <VStack gap={3}>
-            <HStack gap={2} vAlign="center"><Heading level={2}>Finish setting up</Heading><Badge label={`${done} of ${STEPS.length}`} /></HStack>
-            <ProgressBar label="Setup" isLabelHidden value={done} max={STEPS.length} />
-            <List hasDividers>
-              {STEPS.map((s) => (
-                <ListItem key={s.label} label={s.label} startContent={<Icon icon={s.isDone ? CheckCircleSolid : CheckCircleIcon} color={s.isDone ? 'success' : 'tertiary'} label={s.isDone ? 'Done' : 'To do'} />}
-                  endContent={s.isDone ? undefined : <Button size="sm" label="Do it" href={s.to} />} />
-              ))}
-            </List>
-          </VStack>
-        </Grid>
+    <Page title="Get more customers from your website" about="Type your website. See if people can find you, and who to contact today. Free, no sign-in." width="mixed">
+      <VStack gap={8}>
+        {isFailed && <Banner status="error" title="Sign-in did not finish" description="The sign-in link works for one minute, in the browser that started it. Try again." endContent={<Button size="sm" label="Sign in" href={signInUrl('/')} />} />}
+        <SiteInput button="Look at my site" onSite={(site) => go(lookUrl(site))} />
+        <List hasDividers edge="flush" header={<Heading level={2}>What you get</Heading>}>
+          {GET.map((g) => <ListItem key={g.title} startContent={<Icon icon={g.icon} />} label={<Text weight="semibold">{g.title}</Text>} description={g.text} />)}
+        </List>
       </VStack>
     </Page>
   );
+}
+
+function SiteRow({ s }: { s: Site }) {
+  const { results, busy } = useCheck(s.site);
+  const sent = s.done.filter((d) => d.startsWith('email:')).length;
+  const people = s.plan ? `${sent} ${sent === 1 ? 'email' : 'emails'} sent.` : 'No plan yet.';
+  return <ListItem href={`/site/${s.id}`} startContent={<Avatar name={s.site} shape="rounded" size="md" tooltip={false} />} label={<Text weight="semibold">{s.site}</Text>} description={`${summary({ site: s.site, results, busy })} ${people}`} />;
+}
+
+function Overview() {
+  const { sites, error, load } = useSites();
+  const body = () => {
+    if (!sites) return <LoadingRows label="Loading your sites" />;
+    if (error && !sites.length) return <Failed message={error} onRetry={() => { void load(); }} />;
+    if (!sites.length) return <Empty icon={BuildingStorefrontIcon} title="No sites yet" message="Add your website. You then see who to contact today and what to fix." action={<Button variant="primary" label="Add a site" href="/new" />} />;
+    return <List hasDividers edge="flush">{sites.map((s) => <SiteRow key={s.id} s={s} />)}</List>;
+  };
+  return <Page title="Your sites" about="Open one to see who to contact today." width="mixed">{body()}</Page>;
+}
+
+export default function Home() {
+  const { who } = useSession();
+  if (who === undefined) return <Page title="Flisk Business" width="mixed"><LoadingRows label="Opening Flisk Business" /></Page>;
+  return who ? <Overview /> : <Start />;
 }

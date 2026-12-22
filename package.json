@@ -1,5 +1,5 @@
 {
-  "name": "portal-template",
+  "name": "flisk-business",
   "private": true,
   "type": "module",
   "license": "MIT",
@@ -28,7 +28,7 @@
   "description": "The template for every Flisk portal: Flisk Platform, Flisk Business and the next one. 100% Astryx, no HTML.",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/flisk-sh/portal-template.git"
+    "url": "git+https://github.com/flisk-sh/business.git"
   },
   "engines": {
     "bun": ">=1.4"
