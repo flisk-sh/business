@@ -30,3 +30,5 @@ The sites you add, the number of each plan, and what you ticked off. Emails you 
 This site counts its own visits with Flisk Analytics, without cookies.
 
 Your picture comes from github.com when you are signed in.
+
+The typeface, Flisk Sans, loads from GitHub (raw.githubusercontent.com, with its stylesheet from flisk.si), so GitHub receives your IP address.
