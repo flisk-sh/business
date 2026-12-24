@@ -1,6 +1,7 @@
 // business.flisk.si. The kit does sign-in and the checks around the API. This adds a person's sites, and passes two questions on:
 // "how is this site" to Flisk Platform and "who could buy this" to Grow (docs/adr/0001).
 import { createWorker, fail, json, type ApiCall, type OpenCall, type PortalEnv } from '../kit/server/portal.ts';
+import { failed } from '../kit/server/trace.js';
 import { isPlanId, readSite } from '../src/address.ts';
 
 export { Sites } from './sites.ts';
@@ -33,6 +34,7 @@ async function ask(service: Service, name: string, url: string, req: Request, bo
     return new Response(res.body, { status: res.status, headers: { 'content-type': res.headers.get('content-type') ?? 'application/json', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' } });
   } catch (e) {
     console.error('service failed', name, e instanceof Error ? e.name : 'unknown');
+    failed(req, e);
     return fail(502, `${name} did not answer. Try again in a minute.`);
   }
 }
@@ -78,6 +80,7 @@ async function sites({ req, env, user, now, url }: ApiCall<Env>) {
 
 const worker = createWorker<Env>({
   slug: 'business',
+  routes: ['/api/check', '/api/plan', '/api/sites'],
   open,
   async api(call): Promise<Response | null> {
     const { pathname } = call.url;
