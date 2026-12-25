@@ -1,29 +1,31 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect } from 'react';
 import { wordsOf } from '../kit/session.tsx';
 import { runCheck, type Results } from './api.ts';
+import { keep } from './keep.ts';
 
 // A result is good for 5 minutes, as long as the server keeps it, so moving between pages asks nothing again.
 const KEEP_MS = 5 * 60_000;
-const kept = new Map<string, { at: number; results: Results }>();
+interface Check { at: number; results: Results; busy: boolean; error: string }
+const checks = keep<Check>({ at: 0, results: {}, busy: false, error: '' });
+
+/** Starts the check of a site, unless it is running already or its results are still good. */
+export async function startCheck(site: string, isForced = false) {
+  const old = checks.get(site);
+  if (old.busy || (!isForced && !old.error && Date.now() - old.at < KEEP_MS)) return;
+  let results: Results = {};
+  const show = (to: Partial<Check>) => checks.set(site, { at: 0, results, busy: false, error: '', ...to });
+  show({ busy: true });
+  try {
+    await runCheck(site, (r) => { results = { ...results, [r.check]: r }; show({ busy: true }); });
+    show({ at: Date.now() });
+  } catch (e) { show({ error: wordsOf(e) }); }
+}
 
 /** The live check of a site. `results` fills in as each answer arrives. */
 export function useCheck(site: string) {
-  const [round, setRound] = useState(0);
-  const [state, setState] = useState<{ site: string; results: Results; busy: boolean; error: string }>({ site: '', results: {}, busy: false, error: '' });
-  useEffect(() => {
-    if (!site) return undefined;
-    const old = kept.get(site);
-    if (old && Date.now() - old.at < KEEP_MS) { setState({ site, results: old.results, busy: false, error: '' }); return undefined; }
-    const stop = new AbortController();
-    let results: Results = {};
-    setState({ site, results, busy: true, error: '' });
-    runCheck(site, (r) => { results = { ...results, [r.check]: r }; setState({ site, results, busy: true, error: '' }); }, stop.signal)
-      .then(() => { kept.set(site, { at: Date.now(), results }); setState({ site, results, busy: false, error: '' }); })
-      .catch((e: unknown) => { if (!stop.signal.aborted) setState({ site, results, busy: false, error: wordsOf(e) }); });
-    return () => stop.abort();
-  }, [site, round]);
-  const again = useCallback(() => { kept.delete(site); setRound((n) => n + 1); }, [site]);
-  // The first render for a new address must not show the results of the one before.
-  const now = state.site === site ? state : { results: {} as Results, busy: Boolean(site), error: '' };
-  return { results: now.results, busy: now.busy, error: now.error, again };
+  const { at, results, busy, error } = checks.use(site);
+  useEffect(() => { if (site) void startCheck(site); }, [site]);
+  const again = useCallback(() => { void startCheck(site, true); }, [site]);
+  // Before the first answer it is about to start, so it already counts as busy.
+  return { results, busy: busy || Boolean(site && !at && !error), error, again };
 }

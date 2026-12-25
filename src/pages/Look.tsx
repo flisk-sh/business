@@ -8,6 +8,7 @@ import { signInUrl, useSession, wordsOf } from '../../kit/session.tsx';
 import { Empty } from '../../kit/states.tsx';
 import { isPlanId, readSite } from '../address.ts';
 import { addSite, lookUrl } from '../api.ts';
+import { siteScreens } from '../site-screens.ts';
 import { useSites } from '../sites.tsx';
 import { SiteView } from '../SiteView.tsx';
 
@@ -23,7 +24,7 @@ function First({ site, plan }: { site: string; plan: string }) {
       const made = await addSite(site, plan || undefined);
       if (done.length) await change(made.id, { done });
       await load();
-      go(`/site/${made.id}`);
+      go(siteScreens.path(made.id));
     } catch (e) { setProblem(wordsOf(e)); }
   };
   return (

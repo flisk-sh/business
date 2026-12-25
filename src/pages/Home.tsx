@@ -14,6 +14,7 @@ import { signInUrl, useSession } from '../../kit/session.tsx';
 import { Empty, Failed, LoadingRows } from '../../kit/states.tsx';
 import { lookUrl, type Site } from '../api.ts';
 import { summary } from '../answers.ts';
+import { siteScreens } from '../site-screens.ts';
 import { SiteInput } from '../SiteInput.tsx';
 import { useSites } from '../sites.tsx';
 import { useCheck } from '../useCheck.ts';
@@ -45,7 +46,7 @@ function SiteRow({ s }: { s: Site }) {
   const { results, busy } = useCheck(s.site);
   const sent = s.done.filter((d) => d.startsWith('email:')).length;
   const people = s.plan ? `${sent} ${sent === 1 ? 'email' : 'emails'} sent.` : 'No plan yet.';
-  return <ListItem href={`/site/${s.id}`} startContent={<Avatar name={s.site} shape="rounded" size="md" tooltip={false} />} label={<Text weight="semibold">{s.site}</Text>} description={`${summary({ site: s.site, results, busy })} ${people}`} />;
+  return <ListItem href={siteScreens.path(s.id)} startContent={<Avatar name={s.site} shape="rounded" size="md" tooltip={false} />} label={<Text weight="semibold">{s.site}</Text>} description={`${summary({ site: s.site, results, busy })} ${people}`} />;
 }
 
 function Overview() {

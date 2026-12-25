@@ -43,7 +43,7 @@ function EmailDraft({ email, isDone, onDone }: { email: Email; isDone: boolean; 
 
 export function Today({ plan, done, onDone }: { plan: Plan } & Ticks) {
   const next = nextEmail(plan, done);
-  if (!next) return <Banner status="success" title="You wrote to everyone on the list" description="Look at the answers, then post in one of the places below." />;
+  if (!next) return <Banner status="success" title="You wrote to everyone on the list" description="Read what they answered. Then post in one of the places under Customers." />;
   const { i, email } = next;
   return (
     <VStack gap={3}>

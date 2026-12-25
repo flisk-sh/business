@@ -26,8 +26,8 @@ export const makePlan = (site: string) => call<PlanAnswer>('/api/plan', { method
 export const lookUrl = (site: string, plan?: string) => `/look?${new URLSearchParams({ site, ...(plan && { plan }) })}`;
 
 /** The live check. onResult gets each answer as it arrives: one JSON object on each line. */
-export async function runCheck(site: string, onResult: (r: Result) => void, signal: AbortSignal) {
-  const res = await fetch(`/api/check?${new URLSearchParams({ site })}`, { signal });
+export async function runCheck(site: string, onResult: (r: Result) => void) {
+  const res = await fetch(`/api/check?${new URLSearchParams({ site })}`);
   if (!res.ok || !res.body) throw new Error((await res.json().catch(() => ({})) as { error?: string }).error || `The check answered ${res.status}.`);
   const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
   let rest = '';

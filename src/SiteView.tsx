@@ -1,4 +1,4 @@
-// One site: what to do today and how it looks to others, then the whole plan. The same for a saved site and for a first look.
+// One site: what to do today, how it looks to others, and the whole plan. A saved site has a screen for each, a first look has them all.
 import { useState, type ReactNode } from 'react';
 import { Banner } from '@astryxdesign/core/Banner';
 import { Button } from '@astryxdesign/core/Button';
@@ -14,15 +14,20 @@ import { GeneralNote } from './GeneralNote.tsx';
 import { useCheck } from './useCheck.ts';
 import { usePlan } from './usePlan.ts';
 
+export type Part = 'today' | 'customers' | 'found';
+const TITLES = { customers: 'Customers', found: 'Can people find you' } as const;
+
 interface Props {
+  /** The screen of a saved site, chosen in the menu. Left out on a first look, which has no menu and shows tabs. */
+  part?: Part;
   site: string; plan: string; done: string[]; trail?: { label: string; to: string }[]; actions?: ReactNode; problem?: string;
   onPlan: (id: string) => void | Promise<void>; onDone: (done: string[]) => void;
 }
 
-export function SiteView({ site, plan: planId, done, trail, actions, problem, onPlan, onDone }: Props) {
+export function SiteView({ part, site, plan: planId, done, trail, actions, problem, onPlan, onDone }: Props) {
   const check = useCheck(site);
   const { plan, busy, error, isGone, read, make } = usePlan(site, planId, onPlan);
-  const [tab, setTab] = useState('today');
+  const [tab, setTab] = useState<'today' | 'customers'>('today');
   const known = { site, results: check.results, busy: check.busy };
 
   const planPart = (show: (p: NonNullable<typeof plan>) => ReactNode) => {
@@ -41,12 +46,16 @@ export function SiteView({ site, plan: planId, done, trail, actions, problem, on
     );
   };
 
+  const today = planPart((p) => <Today plan={p} done={done} onDone={onDone} />);
+  const customers = planPart((p) => <Customers plan={p} done={done} onDone={onDone} />);
+  const found = <AnswerList {...known} hasHeading={!part} />;
+  const screens = { today: part ? today : <>{today}{found}</>, customers, found };
   return (
-    <Page title={site} trail={trail} about={summary(known)} width="mixed" actions={<><Button label="Look again" onClick={check.again} isDisabled={check.busy} />{actions}</>}
-      bar={<TabList value={tab} onChange={setTab}><Tab value="today" label="Today" /><Tab value="customers" label="Customers" /></TabList>}>
+    <Page title={part && part !== 'today' ? TITLES[part] : site} trail={trail} about={summary(known)} width="mixed" actions={<><Button label="Look again" onClick={check.again} isDisabled={check.busy} />{actions}</>}
+      bar={part ? undefined : <TabList value={tab} onChange={(t) => setTab(t === 'customers' ? t : 'today')}><Tab value="today" label="Today" /><Tab value="customers" label="Customers" /></TabList>}>
       <VStack gap={8}>
         {(problem || check.error) && <Banner status="error" title={problem || check.error} />}
-        {tab === 'today' ? <>{planPart((p) => <Today plan={p} done={done} onDone={onDone} />)}<AnswerList {...known} /></> : planPart((p) => <Customers plan={p} done={done} onDone={onDone} />)}
+        {screens[part ?? tab]}
       </VStack>
     </Page>
   );

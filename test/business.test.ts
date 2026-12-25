@@ -1,11 +1,16 @@
 // What Flisk Business adds to the kit: the questions it passes on, a person's sites, and the words an owner reads.
 import { expect, test } from 'bun:test';
+import { findScreen } from '../kit/config.ts';
 import { fliskSession } from '../kit/server/flisk-session.js';
+import portal from '../portal.config.tsx';
 import { SITES } from '../scripts/dev-env.ts';
 import { isPlanId, readSite } from '../src/address.ts';
 import { answers, summary } from '../src/answers.ts';
 import type { Plan, Results } from '../src/api.ts';
+import { siteScreens } from '../src/site-screens.ts';
 import { nextEmail, toggle } from '../src/steps.ts';
+import { startCheck } from '../src/useCheck.ts';
+import { makeFor } from '../src/usePlan.ts';
 import { handle, type Env } from '../worker/index.ts';
 import { MAX_SITES } from '../worker/sites.ts';
 
@@ -105,4 +110,35 @@ test('today is the first person not written to', () => {
   expect(nextEmail(plan, toggle([], 'email:0'))?.email.to).toBe('b');
   expect(nextEmail(plan, ['email:0', 'email:1'])).toBeNull();
   expect(toggle(['email:0'], 'email:0')).toEqual([]);
+});
+
+test('every screen of a site opens at its address for signed-in people, and each has an address to choose a site', () => {
+  for (const item of siteScreens.menu('ab12')) {
+    const found = findScreen(portal.screens, item.to ?? '');
+    expect([found?.params, found?.screen.needsSignIn]).toEqual([{ id: 'ab12' }, true]);
+  }
+  const paths = siteScreens.screens.map((s) => findScreen(portal.screens, siteScreens.path('x', s.part))?.screen.path);
+  expect(new Set(paths).size).toBe(siteScreens.screens.length);
+  for (const { part } of siteScreens.screens) if (part) expect(findScreen(portal.screens, `/${part}`)?.screen.needsSignIn).toBe(true);
+});
+
+test('a check or a plan that runs is joined by the next screen, not started again', async () => {
+  const asked: string[] = [];
+  const real = globalThis.fetch;
+  globalThis.fetch = (async (url: string | URL | Request) => {
+    asked.push(String(url));
+    await Bun.sleep(5);
+    return String(url).startsWith('/api/check') ? new Response('{"check":"site"}\n') : Response.json({ id: PLAN, plan: { customers: [], emails: [], places: [] } });
+  }) as typeof fetch;
+  try {
+    await Promise.all([startCheck('a.com'), startCheck('a.com')]);
+    await startCheck('a.com');
+    const made: string[] = [];
+    const onMade = (id: string) => { made.push(id); };
+    await Promise.all([makeFor('a.com', onMade), makeFor('a.com', onMade)]);
+    expect(asked).toEqual(['/api/check?site=a.com', '/api/plan']);
+    expect(made).toEqual([PLAN]);
+    await startCheck('a.com', true);
+    expect(asked).toHaveLength(3);
+  } finally { globalThis.fetch = real; }
 });

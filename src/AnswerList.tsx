@@ -17,10 +17,10 @@ function Word({ a }: { a: Answer }) {
   return <HStack gap={2} vAlign="center"><StatusDot variant={DOT[a.state]} label={a.word} /><Text type="supporting" hasTabularNumbers>{a.word}</Text></HStack>;
 }
 
-export function AnswerList(known: { site: string; results: Results; busy: boolean }) {
+export function AnswerList({ hasHeading = true, ...known }: { site: string; results: Results; busy: boolean; hasHeading?: boolean }) {
   const isPhone = useMediaQuery('(max-width: 767px)');
   return (
-    <List hasDividers edge="flush" header={<VStack gap={0.5}><Heading level={2}>Can people find you?</Heading><Text color="secondary">What we saw on your site just now</Text></VStack>}>
+    <List hasDividers edge="flush" header={hasHeading && <VStack gap={0.5}><Heading level={2}>Can people find you?</Heading><Text color="secondary">What we saw on your site just now</Text></VStack>}>
       {answers(known).map((a) => {
         const button = a.link && a.state !== 'wait' && a.state !== 'unknown' && <Button size="sm" label={a.link.label} aria-label={`${a.link.label}: ${a.question}`} href={a.link.href} target="_blank" rel="noopener" />;
         return (
