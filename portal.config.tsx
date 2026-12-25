@@ -14,9 +14,9 @@ export default definePortal({
   create: { label: 'Add a site', to: '/new', needsSignIn: true },
   menu: [
     { title: 'Business', isTitleHidden: true, items: [
-      { label: 'Home', to: '/', icon: HomeIcon, selectedIcon: HomeSolid },
-      { label: 'Example plan', to: '/example', icon: LightBulbIcon, selectedIcon: BulbSolid },
-      { label: 'Tools', to: '/tools', icon: WrenchScrewdriverIcon, selectedIcon: ToolsSolid },
+      { label: 'Home', to: '/', icon: HomeIcon, selectedIcon: HomeSolid, picture: 'websites' },
+      { label: 'Example plan', to: '/example', icon: LightBulbIcon, selectedIcon: BulbSolid, picture: 'doc' },
+      { label: 'Tools', to: '/tools', icon: WrenchScrewdriverIcon, selectedIcon: ToolsSolid, picture: 'flisk-tools' },
     ] },
   ],
   screens: [

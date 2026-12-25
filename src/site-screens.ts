@@ -4,7 +4,7 @@ import { MagnifyingGlassIcon as SearchSolid, SunIcon as SunSolid, UserGroupIcon 
 import { defineThings } from '../kit/things.ts';
 
 export const siteScreens = defineThings({ base: '/site', screens: [
-  { part: '', label: 'Today', icon: SunIcon, selectedIcon: SunSolid },
-  { part: 'customers', label: 'Customers', icon: UserGroupIcon, selectedIcon: GroupSolid },
-  { part: 'found', label: 'Can people find you', icon: MagnifyingGlassIcon, selectedIcon: SearchSolid },
+  { part: '', label: 'Today', icon: SunIcon, selectedIcon: SunSolid, picture: 'checks' },
+  { part: 'customers', label: 'Customers', icon: UserGroupIcon, selectedIcon: GroupSolid, picture: 'grow' },
+  { part: 'found', label: 'Can people find you', icon: MagnifyingGlassIcon, selectedIcon: SearchSolid, picture: 'search' },
 ] });
