@@ -2,17 +2,20 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { AlertDialog } from '@astryxdesign/core/AlertDialog';
 import { BuildingStorefrontIcon, TrashIcon } from '@heroicons/react/24/outline';
-import { BuildingStorefrontIcon as StoreSolid } from '@heroicons/react/24/solid';
 import type { Live } from '../kit/config.ts';
+import { useRoute } from '../kit/router.ts';
 import { useSession, wordsOf } from '../kit/session.tsx';
 import { changeSite, deleteMyData, listSites, removeSite, type Site } from './api.ts';
+import { siteScreens } from './site-screens.ts';
 
 interface Shared {
   /** null: not read yet. */
   sites: Site[] | null;
   error: string;
   load: () => Promise<void>;
-  /** Shows the change at once, and takes it back when it cannot be saved. */
+  /** By site: why its last change was not saved. Here, so that it is seen on whichever screen is open by then. */
+  problems: Record<string, string>;
+  /** Shows the change at once, and takes it back when it cannot be saved. The reason is then in `problems`. */
   change: (id: string, to: { plan?: string; done?: string[] }) => Promise<void>;
   remove: (id: string) => Promise<void>;
   askDelete: () => void;
@@ -23,6 +26,7 @@ export function SitesProvider({ children }: { children: ReactNode }) {
   const { who } = useSession();
   const [sites, setSites] = useState<Site[] | null>(null);
   const [error, setError] = useState('');
+  const [problems, setProblems] = useState<Record<string, string>>({});
   const [isSure, setIsSure] = useState(false);
   const [problem, setProblem] = useState('');
   const load = useCallback(async () => {
@@ -31,11 +35,13 @@ export function SitesProvider({ children }: { children: ReactNode }) {
   useEffect(() => { if (who) void load(); }, [who, load]);
   const change = useCallback(async (id: string, to: { plan?: string; done?: string[] }) => {
     setSites((all) => all?.map((s) => (s.id === id ? { ...s, ...to, done: to.done ?? (to.plan ? [] : s.done) } : s)) ?? null);
-    try { await changeSite(id, to); } catch (e) { await load(); throw e; }
+    let problem = '';
+    try { await changeSite(id, to); } catch (e) { problem = `Not saved. ${wordsOf(e)}`; await load(); }
+    setProblems((all) => ({ ...all, [id]: problem }));
   }, [load]);
   const remove = useCallback(async (id: string) => { await removeSite(id); await load(); }, [load]);
   const askDelete = useCallback(() => { setProblem(''); setIsSure(true); }, []);
-  const value = useMemo(() => ({ sites, error, load, change, remove, askDelete }), [sites, error, load, change, remove, askDelete]);
+  const value = useMemo(() => ({ sites, error, problems, load, change, remove, askDelete }), [sites, error, problems, load, change, remove, askDelete]);
   return (
     <Sites value={value}>
       {children}
@@ -54,9 +60,11 @@ export function useSites() {
 
 export function useLive(): Live {
   const { sites, askDelete } = useSites();
+  const { path } = useRoute();
   return useMemo(() => ({
-    menu: sites?.length ? [{ title: 'Your sites', items: sites.map((s) => ({ label: s.site, to: `/site/${s.id}`, icon: BuildingStorefrontIcon, selectedIcon: StoreSolid })) }] : [],
-    find: (sites ?? []).map((s) => ({ id: s.id, label: s.site, group: 'Your sites', to: `/site/${s.id}`, icon: BuildingStorefrontIcon })),
+    // One site is chosen, and the menu is about it. Choosing another one keeps the screen (docs/adr/0002).
+    ...siteScreens.live(sites?.map((s) => ({ id: s.id, name: s.site })) ?? null, path, { label: 'Your site', placeholder: 'Choose a site' }),
+    find: (sites ?? []).map((s) => ({ id: s.id, label: s.site, group: 'Your sites', to: siteScreens.path(s.id), icon: BuildingStorefrontIcon })),
     account: [{ label: 'Delete my data…', icon: TrashIcon, variant: 'destructive', onClick: askDelete }],
-  }), [sites, askDelete]);
+  }), [sites, path, askDelete]);
 }
