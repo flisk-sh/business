@@ -1,7 +1,10 @@
 // What Flisk Business adds to the kit: the questions it passes on, a person's sites, and the words an owner reads.
 import { expect, test } from 'bun:test';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
 import { findScreen } from '../kit/config.ts';
 import { fliskSession } from '../kit/server/flisk-session.js';
+import { SignIn } from '../kit/states.tsx';
 import portal from '../portal.config.tsx';
 import { SITES } from '../scripts/dev-env.ts';
 import { isPlanId, readSite } from '../src/address.ts';
@@ -146,4 +149,12 @@ test('a check or a plan that runs is joined by the next screen, not started agai
     await startCheck('a.com', true);
     expect(asked).toHaveLength(3);
   } finally { globalThis.fetch = real; }
+});
+
+test('a signed-out person who opens a screen of a site reads which screen it is', () => {
+  const screen = findScreen(portal.screens, '/customers')?.screen;
+  Object.assign(globalThis, { location: new URL('https://business.flisk.si/') }); // the button comes back to the open address
+  const html = renderToStaticMarkup(createElement(SignIn, { name: portal.name, title: screen?.title ?? '', icon: portal.icon }));
+  Reflect.deleteProperty(globalThis, 'location');
+  expect(html).toMatch(/<h1[^>]*>Customers<\/h1>.*Sign in to Flisk Business to open this page/);
 });
