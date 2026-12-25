@@ -122,6 +122,11 @@ test('every screen of a site opens at its address for signed-in people, and each
   for (const { part } of siteScreens.screens) if (part) expect(findScreen(portal.screens, `/${part}`)?.screen.needsSignIn).toBe(true);
 });
 
+test('a visitor sees the screens in the menu before choosing a site', () => {
+  const words = { label: 'Your site', placeholder: 'Choose a site' };
+  for (const none of [null, []]) expect(siteScreens.live(none, '/', words).first?.[0]?.items.map((i) => i.to)).toEqual(['/customers', '/found']);
+});
+
 test('a check or a plan that runs is joined by the next screen, not started again', async () => {
   const asked: string[] = [];
   const real = globalThis.fetch;
