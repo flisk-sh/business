@@ -16,6 +16,7 @@ The menu listed every saved site, and the parts of a site were tabs inside its p
 2. The tabs of a saved site become screens with their own address. `/site/:id` is still the first one, so old links work.
 3. **Today** has one thing to do, the person to contact now. How the site looks to others is one line under the title there, and has its own screen, **Can people find you**.
 4. A first look at a site without signing in keeps its tabs. Nothing is saved yet, so there is nothing to choose.
+5. Customers and Can people find you are in the menu for everyone. With no site chosen, or signed out, pressing one asks which site.
 
 ## Consequences
 
