@@ -12,6 +12,7 @@ export default definePortal({
   slug: 'business',
   icon: BuildingStorefrontIcon,
   picture: 'business',
+  color: 'orange',
   create: { label: 'Add a site', to: '/new', needsSignIn: true },
   menu: [
     { title: 'Business', isTitleHidden: true, items: [

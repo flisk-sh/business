@@ -51,7 +51,7 @@ export function SiteView({ part, site, plan: planId, done, trail, actions, probl
   const found = <AnswerList {...known} hasHeading={!part} />;
   const screens = { today: part ? today : <>{today}{found}</>, customers, found };
   return (
-    <Page title={part && part !== 'today' ? TITLES[part] : site} trail={trail} about={summary(known)} width="mixed" actions={<><Button label="Look again" onClick={check.again} isDisabled={check.busy} />{actions}</>}
+    <Page title={part && part !== 'today' ? TITLES[part] : site} isThing={!part || part === 'today'} trail={trail} about={summary(known)} width="mixed" actions={<><Button label="Look again" onClick={check.again} isDisabled={check.busy} />{actions}</>}
       bar={part ? undefined : <TabList value={tab} onChange={(t) => setTab(t === 'customers' ? t : 'today')}><Tab value="today" label="Today" /><Tab value="customers" label="Customers" /></TabList>}>
       <VStack gap={8}>
         {(problem || check.error) && <Banner status="error" title={problem || check.error} />}
