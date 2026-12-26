@@ -11,6 +11,7 @@ export default definePortal({
   name: 'Flisk Business',
   slug: 'business',
   icon: BuildingStorefrontIcon,
+  picture: 'business',
   create: { label: 'Add a site', to: '/new', needsSignIn: true },
   menu: [
     { title: 'Business', isTitleHidden: true, items: [
