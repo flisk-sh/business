@@ -9,6 +9,6 @@ export function keep<T>(empty: T) {
   return {
     get,
     set(key: string, to: T) { all.set(key, to); listeners.forEach((tell) => tell()); },
-    use: (key: string) => useSyncExternalStore(listen, () => get(key)),
+    use: (key: string) => { const now = () => get(key); return useSyncExternalStore(listen, now, now); },
   };
 }

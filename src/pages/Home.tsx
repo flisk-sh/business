@@ -29,7 +29,7 @@ function Start() {
   const { query } = useRoute();
   const [isFailed] = useState(() => query.get('signin') === 'failed');
   return (
-    <OpeningPage title="Get more customers from your website" lead="Type your website. See if people can find you, and who to contact today. Free, no sign-in." color="orange" picture={shop}
+    <OpeningPage title="Get more customers from your website" lead="Type your website. See if people can find you, and who to contact today. Free, no sign-in." picture={shop}
       notice={isFailed && <Banner status="error" title="Sign-in did not finish" description="The sign-in link works for one minute, in the browser that started it. Try again." endContent={<Button size="sm" label="Sign in" href={signInUrl('/')} />} />}
       action={<SiteInput button="Look at my site" onSite={(site) => go(lookUrl(site))} />}>
       <Part title="What you get">
