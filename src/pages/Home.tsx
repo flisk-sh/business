@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import { Banner } from '@astryxdesign/core/Banner';
 import { Button } from '@astryxdesign/core/Button';
-import { HStack } from '@astryxdesign/core/Stack';
+import { HStack, VStack } from '@astryxdesign/core/Stack';
 import { Text } from '@astryxdesign/core/Text';
 import { BuildingStorefrontIcon } from '@heroicons/react/24/outline';
 import { Page } from '../../kit/Page.tsx';
@@ -25,6 +25,15 @@ const GET = [
   { picture: 'flisk-analytics', color: 'blue', title: 'Do you see your visitors', text: 'If they are counted, and where the numbers are' },
 ] as const;
 
+// Shown on the front page and on the first screen of a new account.
+function whatYouGet() {
+  return (
+    <Part title="What you get">
+      <Covers columns={4}>{GET.map((g) => <Cover key={g.title} title={g.title} picture={g.picture} color={g.color}><Text color="secondary">{g.text}</Text></Cover>)}</Covers>
+    </Part>
+  );
+}
+
 function Start() {
   const { query } = useRoute();
   const [isFailed] = useState(() => query.get('signin') === 'failed');
@@ -32,9 +41,7 @@ function Start() {
     <OpeningPage title="Get more customers from your website" lead="Type your website. See if people can find you, and who to contact today. Free, no sign-in." picture={shop}
       notice={isFailed && <Banner status="error" title="Sign-in did not finish" description="The sign-in link works for one minute, in the browser that started it. Try again." endContent={<Button size="sm" label="Sign in" href={signInUrl('/')} />} />}
       action={<SiteInput button="Look at my site" onSite={(site) => go(lookUrl(site))} />}>
-      <Part title="What you get">
-        <Covers columns={4}>{GET.map((g) => <Cover key={g.title} title={g.title} picture={g.picture} color={g.color}><Text color="secondary">{g.text}</Text></Cover>)}</Covers>
-      </Part>
+      {whatYouGet()}
       <Part title="See a finished plan" about="Who to write to, the emails, and where to post. Made for one of our own sites.">
         <HStack><Button size="lg" label="Open the example" href="/example" /></HStack>
       </Part>
@@ -54,7 +61,7 @@ function Overview() {
   const body = () => {
     if (!sites) return <LoadingRows label="Loading your sites" />;
     if (error && !sites.length) return <Failed message={error} onRetry={() => { void load(); }} />;
-    if (!sites.length) return <Empty icon={BuildingStorefrontIcon} title="No sites yet" message="Add your website. You then see who to contact today and what to fix." action={<Button variant="primary" label="Add a site" href="/new" />} />;
+    if (!sites.length) return <VStack gap={8}><Empty icon={BuildingStorefrontIcon} title="No sites yet" message="Add your website. You then see who to contact today and what to fix." action={<Button variant="primary" label="Add a site" href="/new" />} />{whatYouGet()}</VStack>;
     return <Covers>{sites.map((s) => <SiteCard key={s.id} s={s} />)}</Covers>;
   };
   return <Page title="Your sites" about="Open one to see who to contact today." width="wide">{body()}</Page>;
