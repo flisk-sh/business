@@ -28,3 +28,11 @@ test('the page says what it does without JavaScript, and has a share image', () 
   const png = readFileSync('public/og.png');
   expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([1200, 630]);
 });
+
+// Analytics counts a visitor as finished on these pages (flisk-sh/gel ADR 0110), so each must still be a screen.
+test('the pages where a visitor is finished are screens of this site', () => {
+  const { finished } = JSON.parse(readFileSync('docs/gel.json', 'utf8')) as { finished: { page: string[] } };
+  const screens = portal.screens.map((s) => s.path);
+  expect(finished.page.length).toBeGreaterThan(0);
+  for (const page of finished.page) expect(screens.some((s) => (page.endsWith('/*') ? s.startsWith(page.slice(0, -1)) : s === page))).toBe(true);
+});
