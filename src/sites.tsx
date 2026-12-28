@@ -6,7 +6,10 @@ import type { Live } from '../kit/config.ts';
 import { useRoute } from '../kit/router.ts';
 import { useSession, wordsOf } from '../kit/session.tsx';
 import { changeSite, deleteMyData, listSites, removeSite, type Site } from './api.ts';
+import { useAbout } from '../kit/ThingScreen.tsx';
+import { customersSignal, foundSignal, siteAlert } from './menu.ts';
 import { siteScreens } from './site-screens.ts';
+import { useChecked } from './useCheck.ts';
 
 interface Shared {
   /** null: not read yet. */
@@ -61,10 +64,20 @@ export function useSites() {
 export function useLive(): Live {
   const { sites, askDelete } = useSites();
   const { path } = useRoute();
-  return useMemo(() => ({
+  const about = useAbout(siteScreens, sites, path, 'business');
+  const one = sites?.find((s) => s.id === siteScreens.read(about)?.id);
+  const { results, busy } = useChecked(one?.site ?? '');
+  return useMemo(() => {
     // One site is chosen, and the menu is about it. Choosing another one keeps the screen (docs/adr/0002).
-    ...siteScreens.live(sites?.map((s) => ({ id: s.id, name: s.site })) ?? null, path, { label: 'Your site', placeholder: 'Choose a site' }),
-    find: (sites ?? []).map((s) => ({ id: s.id, label: s.site, group: 'Your sites', to: siteScreens.path(s.id), icon: BuildingStorefrontIcon })),
-    account: [{ label: 'Delete my data…', icon: TrashIcon, variant: 'destructive', onClick: askDelete }],
-  }), [sites, path, askDelete]);
+    const live = siteScreens.live(sites?.map((s) => ({ id: s.id, name: s.site, about: s.plan ? undefined : 'No plan yet' })) ?? null, about, { label: 'Your site', placeholder: 'Choose a site' });
+    const said = one ? { [siteScreens.path(one.id, 'customers')]: customersSignal(one), [siteScreens.path(one.id, 'found')]: foundSignal(one.site, { results, busy }) } : {};
+    return {
+      ...live,
+      scope: live.scope && { ...live.scope, all: { label: 'All sites', to: '/' } },
+      first: live.first?.map((section) => ({ ...section, items: section.items.map((item) => ({ ...item, signal: item.to ? said[item.to] : undefined })) })),
+      alert: one && siteAlert(one, { results, busy }),
+      find: (sites ?? []).map((s) => ({ id: s.id, label: s.site, group: 'Your sites', to: siteScreens.path(s.id), icon: BuildingStorefrontIcon })),
+      account: [{ label: 'Delete my data…', icon: TrashIcon, variant: 'destructive', onClick: askDelete }],
+    };
+  }, [sites, about, one, results, busy, askDelete]);
 }
