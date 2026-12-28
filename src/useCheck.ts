@@ -21,6 +21,9 @@ export async function startCheck(site: string, isForced = false) {
   } catch (e) { show({ error: wordsOf(e) }); }
 }
 
+/** What a check already said, for the menu. It starts none. */
+export const useChecked = (site: string) => checks.use(site);
+
 /** The live check of a site. `results` fills in as each answer arrives. */
 export function useCheck(site: string) {
   const { at, results, busy, error } = checks.use(site);
