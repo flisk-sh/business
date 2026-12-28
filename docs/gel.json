@@ -70,6 +70,13 @@
   },
   "status": "active",
   "owner": "@odykyi",
+  "finished": {
+    "what": "Saw what the check found for their site",
+    "page": [
+      "/look",
+      "/site/*"
+    ]
+  },
   "crawl_trap": {
     "allow": [
       "/llms.txt"
