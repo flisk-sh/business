@@ -32,3 +32,7 @@ This site counts its own visits with Flisk Analytics, without cookies.
 Your picture comes from github.com when you are signed in.
 
 The typeface, Flisk Sans, loads from GitHub (raw.githubusercontent.com, with its stylesheet from flisk.si), so GitHub receives your IP address.
+
+## When a page breaks
+
+If a script of a page fails, your browser tells business.flisk.si, which writes a row to traces.flisk.si: the type of the error, the script and line, the first part of the page's path, and the message only when it is one of the browser's own sentences about our code. It holds no name, sign-in or IP address, and it is deleted after 14 days.
