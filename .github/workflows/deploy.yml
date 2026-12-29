@@ -14,7 +14,7 @@ permissions:
 
 jobs:
   deploy:
-    uses: flisk-sh/.github/.github/workflows/deploy-worker.yml@c6dd8815bb3fa4e953420fdce722d9b2a3fe628f # main
+    uses: flisk-sh/.github/.github/workflows/deploy-worker.yml@531a6a6619218722774982017076ec790aafa888 # main
     with:
       url: https://business.flisk.si
       checks: |
