@@ -7,12 +7,6 @@
 - The owner of a small shop, studio or app wants their first or next customers.
 - Not for deploying or monitoring an app: that is https://platform.flisk.si
 
-## For an AI app
-
-MCP server, no key: https://business.flisk.si/mcp. Tools: `look_at_site` and `customer_plan`, both with `site` (like example.com).
-
-- Claude Code: `claude mcp add --transport http flisk-business https://business.flisk.si/mcp`
-
 ## Links
 
 - [Look at a site](https://business.flisk.si/look?site=example.com): put your address after site=
