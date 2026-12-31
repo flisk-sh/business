@@ -1,61 +1,86 @@
 {
-  "measuredAt": "2026-12-31T14:03:33.313Z",
+  "measuredAt": "2026-12-31T14:25:31.991Z",
   "url": "https://business.flisk.si/mcp",
   "userAgent": "gel-mcp-probe/1.0 (+https://github.com/flisk-sh/gel)",
   "auth": "none",
-  "ok": false,
-  "server": null,
+  "ok": true,
+  "server": {
+    "name": "flisk-business",
+    "title": "Flisk Business",
+    "version": "1.0.0"
+  },
   "protocol": {
-    "modern": false,
-    "legacy": false,
+    "modern": true,
+    "legacy": true,
     "negotiated": "2025-06-18"
   },
-  "capabilities": [],
-  "tools": [],
+  "capabilities": [
+    "tools"
+  ],
+  "tools": [
+    {
+      "name": "look_at_site",
+      "title": "Look at a website",
+      "descriptionLength": 155,
+      "annotations": true,
+      "readOnlyHint": true
+    },
+    {
+      "name": "customer_plan",
+      "title": "Who to write to today",
+      "descriptionLength": 239,
+      "annotations": true,
+      "readOnlyHint": true
+    }
+  ],
   "steps": [
     {
       "step": "discover",
       "method": "server/discover",
       "required": false,
       "ok": true,
-      "status": 405,
-      "ms": 109
+      "status": 200,
+      "ms": 133
     },
     {
       "step": "initialize",
       "method": "initialize",
       "required": true,
-      "ok": false,
-      "status": 405,
-      "ms": 118,
-      "error": "initialize returned no result"
+      "ok": true,
+      "status": 200,
+      "ms": 42
     },
     {
       "step": "initialized",
       "method": "notifications/initialized",
       "required": true,
-      "ok": false,
-      "status": 405,
-      "ms": 42,
-      "error": "the initialized notice got HTTP 405"
+      "ok": true,
+      "status": 202,
+      "ms": 39
     },
     {
       "step": "tools/list",
       "method": "tools/list",
       "required": true,
-      "ok": false,
-      "status": 405,
-      "ms": 49,
-      "error": "tools/list returned no tools array"
+      "ok": true,
+      "status": 200,
+      "ms": 42
+    },
+    {
+      "step": "tools/list (2026-07-28)",
+      "method": "tools/list",
+      "required": true,
+      "ok": true,
+      "status": 200,
+      "ms": 24
     },
     {
       "step": "GET",
       "method": "GET",
       "required": true,
-      "ok": false,
-      "status": 404,
-      "ms": 134,
-      "error": "GET answered 404: answer 405 (no stream) so clients do not wait on it"
+      "ok": true,
+      "status": 405,
+      "ms": 34
     }
   ]
 }
