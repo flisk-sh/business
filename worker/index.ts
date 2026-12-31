@@ -2,6 +2,7 @@
 // "how is this site" to Flisk Platform and "who could buy this" to Grow (docs/adr/0001).
 import { createWorker, fail, json, type ApiCall, type OpenCall, type PortalEnv } from '../kit/server/portal.ts';
 import { failed } from '../kit/server/trace.js';
+import { mcp } from './mcp.ts';
 import { isPlanId, readSite } from '../src/address.ts';
 
 export { Sites } from './sites.ts';
@@ -93,4 +94,7 @@ const worker = createWorker<Env>({
   },
 });
 export const { handle } = worker;
-export default { fetch: worker.fetch };
+// /mcp is for programs, so it sits before the kit, which answers only our own pages.
+export default {
+  fetch: (req: Request, env: Env, ctx?: Parameters<typeof worker.fetch>[2]) => (new URL(req.url).pathname === '/mcp' ? mcp(req, env) : worker.fetch(req, env, ctx)),
+};
