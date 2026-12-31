@@ -81,5 +81,8 @@
     "allow": [
       "/llms.txt"
     ]
+  },
+  "mcp_server": {
+    "url": "https://business.flisk.si/mcp"
   }
 }
