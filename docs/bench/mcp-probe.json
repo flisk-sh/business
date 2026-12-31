@@ -1,0 +1,61 @@
+{
+  "measuredAt": "2026-12-31T14:03:33.313Z",
+  "url": "https://business.flisk.si/mcp",
+  "userAgent": "gel-mcp-probe/1.0 (+https://github.com/flisk-sh/gel)",
+  "auth": "none",
+  "ok": false,
+  "server": null,
+  "protocol": {
+    "modern": false,
+    "legacy": false,
+    "negotiated": "2025-06-18"
+  },
+  "capabilities": [],
+  "tools": [],
+  "steps": [
+    {
+      "step": "discover",
+      "method": "server/discover",
+      "required": false,
+      "ok": true,
+      "status": 405,
+      "ms": 109
+    },
+    {
+      "step": "initialize",
+      "method": "initialize",
+      "required": true,
+      "ok": false,
+      "status": 405,
+      "ms": 118,
+      "error": "initialize returned no result"
+    },
+    {
+      "step": "initialized",
+      "method": "notifications/initialized",
+      "required": true,
+      "ok": false,
+      "status": 405,
+      "ms": 42,
+      "error": "the initialized notice got HTTP 405"
+    },
+    {
+      "step": "tools/list",
+      "method": "tools/list",
+      "required": true,
+      "ok": false,
+      "status": 405,
+      "ms": 49,
+      "error": "tools/list returned no tools array"
+    },
+    {
+      "step": "GET",
+      "method": "GET",
+      "required": true,
+      "ok": false,
+      "status": 404,
+      "ms": 134,
+      "error": "GET answered 404: answer 405 (no stream) so clients do not wait on it"
+    }
+  ]
+}
